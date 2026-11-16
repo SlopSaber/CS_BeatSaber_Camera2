@@ -30,8 +30,8 @@ namespace Camera2.HarmonyPatches {
 
         [HarmonyPatch(typeof(FirstPersonFlyingController), nameof(FirstPersonFlyingController.OnEnable))]
         static class HookBasegameFPFC {
-            static void Postfix(Transform ____camera) {
-                if(FlightType == null) SetFPFCActive(____camera);
+            static void Postfix(Camera ____camera) {
+                if(FlightType == null) SetFPFCActive(____camera != null ? ____camera.transform : null);
             }
         }
     }
