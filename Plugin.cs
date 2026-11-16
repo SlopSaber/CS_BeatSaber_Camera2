@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage.Util;
+using BeatSaberMarkupLanguage.Util;
 using Camera2.Managers;
 using Camera2.Middlewares;
 using Camera2.Utils;
@@ -47,28 +47,9 @@ namespace Camera2 {
 #if !DEV
 			using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Camera2.Shaders.camera2utils"))
 				LoadNormalShaders(AssetBundle.LoadFromStream(stream));
-#if BEAT_SABER_1453
-			try {
-				using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Camera2.Shaders.camera2preview")) {
-					var bundle = stream == null ? null : AssetBundle.LoadFromStream(stream);
-					if(bundle == null) {
-						Log.Warn("Camera2 preview bundle could not be loaded; retaining the legacy preview shader.");
-						return;
-					}
-					try {
-						var shader = bundle.LoadAsset<Shader>("assets/volumetricblit.shader");
-						if(shader != null && shader.isSupported)
-							Shader_VolumetricBlit = shader;
-						else
-							Log.Warn("Camera2 preview shader is unavailable; retaining the legacy preview shader.");
-					} finally {
-						bundle.Unload(false);
-					}
-				}
-			} catch(System.Exception ex) {
-				Log.Warn($"Camera2 preview shader could not be loaded; retaining the legacy preview shader: {ex}");
-			}
-#endif
+            Shader_VolumetricBlit = Legato.Rendering.SaberDepthOcclusion.LoadPreviewShader(
+                Assembly.GetExecutingAssembly(), "Camera2.Shaders.camera2preview", "assets/volumetricblit.shader",
+                Shader_VolumetricBlit, "Camera2 preview", message => Log.Warn(message));
 #else
 			LoadNormalShaders(AssetBundle.LoadFromFile(@"D:\Unity Shit\Projects\AssetBundlePacker\Assets\StreamingAssets\camera2utils"));
 #endif

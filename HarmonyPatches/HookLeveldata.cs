@@ -1,4 +1,4 @@
-﻿using Camera2.Utils;
+using Camera2.Utils;
 using HarmonyLib;
 using IPA.Utilities;
 using System;
@@ -43,7 +43,7 @@ namespace Camera2.HarmonyPatches {
 
 			isModdedMap = ModMapUtil.IsModdedMap(beatmapKey);
 			hasCustomWallVisuals = ModMapUtil.HasCustomWallVisuals(beatmapKey);
-            is360Level = beatmapKey.characteristic == BeatmapCharacteristic.Degree360;
+            is360Level = Legato.BeatmapKeyExtensions.Is360Degree(beatmapKey);
 			isWallMap = ModMapUtil.IsProbablyWallmap(beatmapKey);
 		}
 

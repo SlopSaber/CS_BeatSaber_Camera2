@@ -1,4 +1,4 @@
-﻿using Camera2.HarmonyPatches;
+using Camera2.HarmonyPatches;
 using System.Linq;
 using UnityEngine;
 using VRUIControls;
@@ -21,7 +21,7 @@ namespace Camera2.Behaviours {
 			if(grabbedCamera != null)
 				FinishCameraMove();
 
-			var controllers = Resources.FindObjectsOfTypeAll<VRLaserPointer>();
+			var controllers = Legato.Unity.ObjectDiscovery.FindLoaded<VRLaserPointer>();
 
 			controller = (!HookFPFCToggle.isInFPFC ? 
 				controllers.LastOrDefault(x => x.isActiveAndEnabled) : 

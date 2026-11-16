@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,7 +20,7 @@ namespace Camera2.Behaviours {
 
 		public void Awake() {
 			Shader markerShader = Shader.Find("Custom/Glowing") ??
-				Resources.FindObjectsOfTypeAll<Shader>().FirstOrDefault(shader => shader.name == "Custom/Glowing");
+				Legato.Unity.ObjectDiscovery.FindLoaded<Shader>().FirstOrDefault(shader => shader.name == "Custom/Glowing");
 			if(markerShader == null || !markerShader.isSupported)
 				markerShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
 			if(markerShader == null)

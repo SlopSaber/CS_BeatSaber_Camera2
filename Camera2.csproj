@@ -4,7 +4,7 @@
     <GameDirectory>D:\BSManager\BSInstances\1.46.0</GameDirectory>
 		<TargetFramework>net472</TargetFramework>
 		<OutputType>Library</OutputType>
-		<LangVersion>8</LangVersion>
+		<LangVersion>10</LangVersion>
 		<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 		<RootNamespace>Camera2</RootNamespace>
 		<LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
@@ -237,6 +237,22 @@
 		<Reference Update="System.Xml.Linq">
 		</Reference>
 	</ItemGroup>
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
+    <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
+    <LegatoEnableBeatmapKeys>true</LegatoEnableBeatmapKeys>
+    <LegatoEnableSaberDepth>true</LegatoEnableSaberDepth>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.54" PrivateAssets="all" />
+  </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>
