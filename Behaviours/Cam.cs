@@ -199,7 +199,7 @@ namespace Camera2.Behaviours {
 			camClone.AddComponent<CamPostProcessor>().Init(this);
             Legato.Rendering.SaberDepthOcclusion.Attach(UCamera,
                 () => this != null && settings != null && settings.type == Configuration.CameraType.Positionable && settings.visibleObjects.Sabers,
-                (int)VisibilityMasks.Sabers, "Camera2",
+                (int)VisibilityMasks.Sabers, WallTextureLayers.ScreenDisplacement, "Camera2",
                 () => Plugin.Log.Info($"Camera {name}: sabers use scene depth before screen-displacement walls."));
 			camClone.SetActive(true);
 		}
