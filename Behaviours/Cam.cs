@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace Camera2.Behaviours {
 
@@ -35,8 +34,7 @@ namespace Camera2.Behaviours {
 
 		internal Transformer transformer;
 		internal TransformChain transformchain;
-		private bool _replayOpaqueTextureOverride;
-		private bool _originalRequiresColorTexture;
+		private readonly Legato.Rendering.CameraOpaqueTexture replayOpaqueTexture = new();
 
 		public void Awake() {
 			DontDestroyOnLoad(gameObject);
@@ -111,8 +109,7 @@ namespace Camera2.Behaviours {
 		internal void UpdateDepthTextureActive() {
 			if(UCamera != null) {
 				UCamera.depthTextureMode = HookSettingsManager.useDepthTexture || settings?.PostProcessing.forceDepthTexture == true ? DepthTextureMode.Depth : DepthTextureMode.None;
-				if(UCamera.TryGetComponent<UniversalAdditionalCameraData>(out var cameraData))
-					cameraData.requiresDepthTexture = UCamera.depthTextureMode != DepthTextureMode.None;
+				Legato.Rendering.CameraRendering.SetDepthTexture(UCamera);
 			}
 		}
 
@@ -152,12 +149,7 @@ namespace Camera2.Behaviours {
 			UCamera.tag = "Untagged";
 			UCamera.clearFlags = CameraClearFlags.SolidColor;
 			UCamera.stereoTargetEye = StereoTargetEyeMask.None;
-			if(GraphicsSettings.currentRenderPipeline != null) {
-				var cameraData = UCamera.GetUniversalAdditionalCameraData();
-				cameraData.renderType = CameraRenderType.Base;
-				cameraData.allowXRRendering = false;
-				cameraData.cameraStack?.Clear();
-			}
+            Legato.Rendering.CameraRendering.ConfigureDesktop(UCamera);
 			UpdateDepthTextureActive();
 
 			transformchain = new TransformChain(transform, UCamera.transform);
@@ -240,17 +232,8 @@ namespace Camera2.Behaviours {
 			if(!UCamera || !renderTexture || middlewares == null)
 				return;
 
-			if(UCamera.TryGetComponent<UniversalAdditionalCameraData>(out var cameraData)) {
-				if(ScoresaberUtil.isInReplay && !_replayOpaqueTextureOverride) {
-					_originalRequiresColorTexture = cameraData.requiresColorTexture;
-					cameraData.requiresColorTexture = true;
-					_replayOpaqueTextureOverride = true;
-					Plugin.Log.Info($"Enabled opaque texture for ScoreSaber replay camera {name}; depth={cameraData.requiresDepthTexture}");
-				} else if(!ScoresaberUtil.isInReplay && _replayOpaqueTextureOverride) {
-					cameraData.requiresColorTexture = _originalRequiresColorTexture;
-					_replayOpaqueTextureOverride = false;
-				}
-			}
+            replayOpaqueTexture.Update(UCamera, ScoresaberUtil.isInReplay,
+                depth => Plugin.Log.Info($"Enabled opaque texture for ScoreSaber replay camera {name}; depth={depth}"));
 
 			foreach(var t in middlewares) {
 				if(!t.Pre() && !forceRender)
@@ -260,15 +243,8 @@ namespace Camera2.Behaviours {
 			transformchain.Calculate();
 			UCamera.enabled = true;
 
-			if(forceRender) {
-				if(GraphicsSettings.currentRenderPipeline != null) {
-					var request = new UniversalRenderPipeline.SingleCameraRequest { destination = renderTexture };
-					if(RenderPipeline.SupportsRenderRequest(UCamera, request))
-						RenderPipeline.SubmitRenderRequest(UCamera, request);
-				} else {
-					UCamera.Render();
-				}
-			}
+            if(forceRender)
+                Legato.Rendering.CameraRendering.Render(UCamera, renderTexture);
 		}
 
 		internal void PostprocessCompleted() {

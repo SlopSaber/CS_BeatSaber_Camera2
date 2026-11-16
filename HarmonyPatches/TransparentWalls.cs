@@ -3,8 +3,11 @@ using HarmonyLib;
 using UnityEngine;
 
 namespace Camera2.HarmonyPatches {
-	[HarmonyPatch(typeof(StretchableObstacle), nameof(StretchableObstacle.SetAllProperties))]
+	[HarmonyPatch]
 	static class TransparentWalls {
+        [HarmonyTargetMethod]
+        static System.Reflection.MethodBase TargetMethod() => Legato.Rendering.CameraNativeContext.ObstacleProperties;
+        [HarmonyPostfix]
 		static void Postfix(Transform ____obstacleCore, ParametricBoxFakeGlowController ____obstacleFakeGlow, MaterialPropertyBlockController[] ____materialPropertyBlockControllers) {
 			if(HookLeveldata.hasCustomWallVisuals)
 				return;

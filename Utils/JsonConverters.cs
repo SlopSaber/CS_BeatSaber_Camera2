@@ -8,7 +8,7 @@ using static Camera2.Configuration.CameraSettings;
 
 namespace Camera2.Utils
 {
-    class RectConverter : JsonConverter<Rect> {
+    class RectConverter : Legato.Json.TypedJsonConverter<Rect> {
 		public override void WriteJson(JsonWriter writer, Rect rect, JsonSerializer serializer) {
 			writer.WriteStartObject();
 			writer.WritePropertyName("x");
@@ -43,7 +43,7 @@ namespace Camera2.Utils
 		}
 	}
 
-	class ScreenRectConverter : JsonConverter<ScreenRect> {
+	class ScreenRectConverter : Legato.Json.TypedJsonConverter<ScreenRect> {
 		public override void WriteJson(JsonWriter writer, ScreenRect rect, JsonSerializer serializer) {
 			writer.WriteStartObject();
 			writer.WritePropertyName("x");
@@ -82,7 +82,7 @@ namespace Camera2.Utils
 		}
 	}
 
-	class Vector3Converter : JsonConverter<Vector3> {
+	class Vector3Converter : Legato.Json.TypedJsonConverter<Vector3> {
 		public override void WriteJson(JsonWriter writer, Vector3 vec, JsonSerializer serializer) {
 			writer.WriteStartObject();
 			writer.WritePropertyName("x");
@@ -121,7 +121,7 @@ namespace Camera2.Utils
 		}
 	}
 
-	/*class DictionaryConverter<K, V> : JsonConverter<Dictionary<K, V>> where K : IConvertible where V : IConvertible {
+	/*class DictionaryConverter<K, V> : Legato.Json.TypedJsonConverter<Dictionary<K, V>> where K : IConvertible where V : IConvertible {
 		public override void WriteJson(JsonWriter writer, Dictionary<K, V> value, JsonSerializer serializer) {
 			writer.WriteStartObject();
 

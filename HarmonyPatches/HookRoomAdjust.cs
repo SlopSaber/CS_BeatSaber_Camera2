@@ -12,18 +12,14 @@ namespace Camera2.HarmonyPatches {
 		public static Quaternion rotation { get; private set; }
 		public static Vector3 eulerAngles { get; private set; }
 
-		[HarmonyPatch(typeof(VRCenterAdjust), nameof(VRCenterAdjust.OnEnable))]
-		[HarmonyPatch(typeof(VRCenterAdjust), nameof(VRCenterAdjust.Start))]
-		[HarmonyPatch(typeof(VRCenterAdjust), nameof(VRCenterAdjust.SetRoomTransformOffset))]
-		[HarmonyPatch(typeof(VRCenterAdjust), nameof(VRCenterAdjust.ResetRoom))]
-		static void Postfix(SettingsManager ____settingsManager, MethodBase __originalMethod) {
-			if(____settingsManager != null) {
-				position = ____settingsManager.settings.room.center;
-				eulerAngles = new Vector3(0, ____settingsManager.settings.room.rotation, 0);
-			} else {
-				position = Vector3.zero;
-				eulerAngles = Vector3.zero;
-			}
+        [HarmonyTargetMethods]
+        static IEnumerable<MethodBase> TargetMethods() => Legato.Rendering.CameraNativeContext.RoomMethods;
+
+        [HarmonyPostfix]
+        static void Postfix(VRCenterAdjust __instance, MethodBase __originalMethod) {
+            var room = Legato.Rendering.CameraNativeContext.Room(__instance);
+            position = room.center;
+            eulerAngles = new Vector3(0, room.rotation, 0);
 
 			rotation = Quaternion.Euler(eulerAngles);
 

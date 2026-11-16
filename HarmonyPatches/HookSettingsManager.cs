@@ -1,13 +1,15 @@
-﻿using HarmonyLib;
+using HarmonyLib;
+using System.Reflection;
 
 namespace Camera2.HarmonyPatches {
-	[HarmonyPatch(typeof(DepthTextureController), nameof(DepthTextureController.Init))]
-	static class HookSettingsManager {
-		public static SettingsManager settingsManager { get; private set; }
-		public static bool useDepthTexture { get; private set; }
-		static void Postfix(SettingsManager settingsManager) {
-			HookSettingsManager.settingsManager = settingsManager;
-			useDepthTexture = settingsManager.settings.quality.smokeGraphics;
-		}
-	}
+    [HarmonyPatch]
+    static class HookSettingsManager {
+        public static bool useDepthTexture { get; private set; }
+        [HarmonyTargetMethod]
+        static MethodBase TargetMethod() => Legato.Rendering.CameraNativeContext.DepthInit;
+        [HarmonyPostfix]
+        static void Postfix(object __instance, object[] __args) {
+            useDepthTexture = Legato.Rendering.CameraNativeContext.DepthEnabled(__instance, __args);
+        }
+    }
 }

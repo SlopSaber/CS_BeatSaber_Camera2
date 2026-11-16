@@ -39,7 +39,7 @@ namespace Camera2.Managers {
 			Plugin.Log.Info($"ActiveSceneChanged({sceneName}) - Current loadedScene: {loadedScene}");
 #endif
 
-			SharedCoroutineStarter.instance.StartCoroutine(LoadGameSceneNextFrame(sceneName));
+			CameraCoroutineHost.instance.StartCoroutine(LoadGameSceneNextFrame(sceneName));
 		}
 
 		static IEnumerator LoadGameSceneNextFrame(string sceneName = null) {

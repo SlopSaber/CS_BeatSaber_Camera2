@@ -43,7 +43,7 @@ namespace Camera2.HarmonyPatches {
 
 		public static XRDisplaySubsystem GetActiveVrDevice() {
 			var xrDisplaySubsystems = new List<XRDisplaySubsystem>();
-			SubsystemManager.GetSubsystems<XRDisplaySubsystem>(xrDisplaySubsystems);
+			Legato.Unity.DisplayCompatibility.GetDisplays(xrDisplaySubsystems);
 			foreach(var xrDisplay in xrDisplaySubsystems) {
 				if(xrDisplay.running)
 					return xrDisplay;
@@ -55,7 +55,13 @@ namespace Camera2.HarmonyPatches {
 			float refreshRate = 0;
 			GetActiveVrDevice()?.TryGetDisplayRefreshRate(out refreshRate);
 
-			ApplyFPSCap(refreshRate != 0);
+			if(refreshRate == 0) {
+                var displays = new List<XRDisplaySubsystem>();
+                Legato.Unity.DisplayCompatibility.GetDisplays(displays);
+                if(Legato.Unity.DisplayCompatibility.HasRunningDisplay(displays))
+                    refreshRate = Legato.Unity.DisplayCompatibility.LegacyRefreshRate;
+            }
+            ApplyFPSCap(refreshRate != 0);
 		}
 
 		static void ApplyFPSCap(bool isHmdPresent) {
@@ -66,22 +72,22 @@ namespace Camera2.HarmonyPatches {
 			} else {
 				var Kapp = 30;
 
-				var srr = Screen.currentResolution.refreshRateRatio;
+				var srr = Legato.Unity.DisplayCompatibility.RefreshRate(Screen.currentResolution);
 				if(CamManager.cams?.Count > 0) {
 					QualitySettings.vSyncCount = 1;
 					Kapp = -1;
 
 					foreach(var cam in CamManager.cams.Values.Where(x => x.gameObject.activeInHierarchy)) {
-						if(cam.settings.FPSLimiter.fpsLimit <= 0 || cam.settings.FPSLimiter.fpsLimit == srr.value) {
-							if(Kapp < srr.value)
-								Kapp = (int)srr.value;
+						if(cam.settings.FPSLimiter.fpsLimit <= 0 || cam.settings.FPSLimiter.fpsLimit == srr) {
+							if(Kapp < srr)
+								Kapp = (int)srr;
 						} else if(Kapp < cam.settings.FPSLimiter.fpsLimit) {
 							Kapp = cam.settings.FPSLimiter.fpsLimit;
 							QualitySettings.vSyncCount = 0;
 						}
 					}
 				} else {
-					Kapp = (int)srr.value;
+					Kapp = (int)srr;
 				}
 
 				Application.targetFrameRate = Kapp;

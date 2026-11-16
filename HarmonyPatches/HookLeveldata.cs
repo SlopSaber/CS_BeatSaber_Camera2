@@ -33,7 +33,11 @@ namespace Camera2.HarmonyPatches {
 		}
 
 		[HarmonyPostfix]
-		static void Postfix(BeatmapKey beatmapKey, BeatmapLevel beatmapLevel, GameplayModifiers gameplayModifiers) {
+		static void Postfix(LevelScenesTransitionSetupData __instance) {
+            var setup = Legato.Gameplay.GameplaySceneAccess.FromTransition(__instance);
+            var beatmapKey = Legato.Gameplay.GameplaySceneAccess.Key(setup);
+            var beatmapLevel = Legato.Gameplay.GameplaySceneAccess.Level(setup);
+            var gameplayModifiers = setup.gameplayModifiers;
 			Middlewares.ModmapExtensions.ResetPlayerTrack();
 #if DEBUG
 			Plugin.Log.Info("Got level data!");

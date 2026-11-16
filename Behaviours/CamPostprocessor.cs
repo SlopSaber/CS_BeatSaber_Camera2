@@ -41,30 +41,30 @@ namespace Camera2.Behaviours {
 		protected Cam2 cam;
 		protected CameraSettings settings => cam.settings;
 		private bool pendingUrpRender;
+        private IDisposable renderingSubscription;
 
 		public void Init(Cam2 cam) {
 			this.cam = cam;
 		}
 
 		void OnEnable() {
-			RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
-			RenderPipelineManager.endContextRendering += OnEndContextRendering;
+			renderingSubscription = Legato.Rendering.CameraRendering.Subscribe(OnEndCameraRendering, OnEndContextRendering);
 		}
 
 		void OnDisable() {
-			RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
-			RenderPipelineManager.endContextRendering -= OnEndContextRendering;
+			renderingSubscription?.Dispose();
+            renderingSubscription = null;
 			pendingUrpRender = false;
 		}
 
-		private void OnEndCameraRendering(ScriptableRenderContext context, Camera camera) {
+		private void OnEndCameraRendering(Camera camera) {
 			if(GraphicsSettings.currentRenderPipeline == null || cam == null || camera != cam.UCamera || !cam.renderTexture)
 				return;
 
 			pendingUrpRender = true;
 		}
 
-		private void OnEndContextRendering(ScriptableRenderContext context, List<Camera> cameras) {
+		private void OnEndContextRendering() {
 			if(!pendingUrpRender)
 				return;
 			pendingUrpRender = false;

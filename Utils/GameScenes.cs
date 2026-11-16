@@ -14,7 +14,7 @@ namespace Camera2.Utils {
 		public static AudioTimeSyncController audioTimeSyncController { get; private set; }
 
 		public static bool hasSongPlayer => audioTimeSyncController != null;
-		public static bool isSongPlaying => hasSongPlayer && audioTimeSyncController.state == IAudioTimeSource.State.Playing;
+		public static bool isSongPlaying => hasSongPlayer && Legato.Audio.PlaybackLifecycle.IsPlaying(audioTimeSyncController);
 
 
 		public static bool isInMultiplayer => HookMultiplayer.instance != null && 
