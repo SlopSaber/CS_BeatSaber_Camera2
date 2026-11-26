@@ -26,10 +26,12 @@ namespace Camera2.HarmonyPatches {
                 if(m.Name == nameof(MissionLevelScenesTransitionSetupData.Init))
 					yield return m;
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 			yield return AccessTools.FirstMethod(
                 typeof(MultiplayerLevelScenesTransitionSetupData),
 				x => x.Name == "Init"
 			);
+#endif
 		}
 
 		[HarmonyPostfix]

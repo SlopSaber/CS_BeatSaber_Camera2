@@ -74,8 +74,10 @@ namespace Camera2.Managers {
 					} else if(SceneUtil.isInMultiplayer) {
 						toLookup.Insert(0, SceneTypes.PlayingMulti);
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 						if(HookMultiplayerSpectatorController.instance != null)
 							toLookup.Insert(0, SceneTypes.SpectatingMulti);
+#endif
 					}
 				}
 

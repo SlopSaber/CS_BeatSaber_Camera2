@@ -179,7 +179,9 @@ namespace Camera2.Behaviours {
 
 
 			middlewares = new[] {
+#if !LEGATO_BEFORE_MULTIPLAYER
 				MakeMiddleware<Multiplayer>(),
+#endif
 				MakeMiddleware<FPSLimiter>(),
 				MakeMiddleware<Smoothfollow>(),
 				MakeMiddleware<ModmapExtensions>(),

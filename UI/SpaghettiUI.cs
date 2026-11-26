@@ -94,6 +94,14 @@ namespace Camera2.UI {
 	class SettingsView : BSMLResourceViewController, INotifyPropertyChanged {
 		public override string ResourceName => "Camera2.UI.Views.camSettings.bsml";
 
+		[UIValue("multiplayer_available")]
+		bool multiplayerAvailable =>
+#if LEGATO_BEFORE_MULTIPLAYER
+			false;
+#else
+			true;
+#endif
+
 		[UIComponent("zOffsetSlider")] SliderSetting zOffsetSlider = null;
 		[UIComponent("xRotationSlider")] SliderSetting xRotationSlider = null;
 		[UIComponent("pivotingOffsetToggle")] ToggleSetting pivotingOffsetToggle = null;
@@ -565,7 +573,7 @@ namespace Camera2.UI {
 		void ShowGithub() => Process.Start("https://github.com/kinsi55/CS_BeatSaber_Camera2");
 		void ShowWiki() => Process.Start("https://github.com/kinsi55/CS_BeatSaber_Camera2/wiki");
 
-		[UIComponent("sponsorsText")] CurvedTextMeshPro sponsorsText = null;
+		[UIComponent("sponsorsText")] TMPro.TextMeshProUGUI sponsorsText = null;
 		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
 		void OpenSponsorsModal() {
 			sponsorsText.text = "Loading...";
@@ -606,7 +614,11 @@ namespace Camera2.UI {
 		}
 
 		public void ShowSettingsForCam(Cam2 cam, bool reselect = false) {
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+			title = $"Camera2 | {cam.name}";
+#else
 			SetTitle($"Camera2 | {cam.name}");
+#endif
 
 			if(!settingsView.SetCam(cam) && !reselect)
 				return;
@@ -614,10 +626,18 @@ namespace Camera2.UI {
 			var cellIndex = Array.FindIndex(camList.listDataOrdered.ToArray(), x => x.cam == cam);
 
 			camList.list.TableView.SelectCellWithIdx(cellIndex);
+#if LEGATO_BEFORE_MULTIPLAYER
+			camList.list.TableView.ScrollToCellWithIdx(cellIndex, TableViewScroller.ScrollPositionType.Center, false);
+#else
 			camList.list.TableView.ScrollToCellWithIdx(cellIndex, TableView.ScrollPositionType.Center, false);
+#endif
 		}
 
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+		protected override void DidActivate(bool firstActivation, ActivationType activationType) {
+#else
 		protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
+#endif
 			try {
 				if(!firstActivation) {
 					if(camList != null)
@@ -626,6 +646,9 @@ namespace Camera2.UI {
 					return;
 				}
 
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+				title = "Camera2";
+#endif
 				showBackButton = true;
 
 				ProvideInitialViewControllers(settingsView, camList, null, previewView);
@@ -637,7 +660,11 @@ namespace Camera2.UI {
 		protected override void BackButtonWasPressed(ViewController topViewController) {
 			settingsView.SetCam(null);
 			ScenesManager.LoadGameScene(forceReload: true);
+#if LEGATO_HMUI_ACTIVATION_ENUMS
+			BeatSaberUI.MainFlowCoordinator.DismissFlowCoordinator(this);
+#else
 			BeatSaberUI.MainFlowCoordinator.DismissFlowCoordinator(this, null, ViewController.AnimationDirection.Horizontal);
+#endif
 		}
 	}
 

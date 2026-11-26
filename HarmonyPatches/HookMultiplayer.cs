@@ -1,4 +1,5 @@
-﻿using Camera2.Managers;
+﻿#if !LEGATO_BEFORE_MULTIPLAYER
+using Camera2.Managers;
 using HarmonyLib;
 
 namespace Camera2.HarmonyPatches {
@@ -30,3 +31,4 @@ namespace Camera2.HarmonyPatches {
 		}
 	}
 }
+#endif

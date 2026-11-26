@@ -111,7 +111,11 @@ namespace Camera2.UI {
 
 			if(setSelected > -1) {
 				list.TableView.SelectCellWithIdx(setSelected);
+#if LEGATO_BEFORE_MULTIPLAYER
+				list.TableView.ScrollToCellWithIdx(setSelected, TableViewScroller.ScrollPositionType.Center, false);
+#else
 				list.TableView.ScrollToCellWithIdx(setSelected, TableView.ScrollPositionType.Center, false);
+#endif
 			}
 		}
 	}

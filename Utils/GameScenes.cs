@@ -17,8 +17,12 @@ namespace Camera2.Utils {
 		public static bool isSongPlaying => hasSongPlayer && Legato.Audio.PlaybackLifecycle.IsPlaying(audioTimeSyncController);
 
 
+#if LEGATO_BEFORE_MULTIPLAYER
+		public static bool isInMultiplayer => false;
+#else
 		public static bool isInMultiplayer => HookMultiplayer.instance != null && 
 			HookMultiplayer.instance._lobbyGameStateController.state != MultiplayerLobbyState.None;
+#endif
 
 		public static GameObject GetMainCameraButReally() {
 			var a = Camera.main;

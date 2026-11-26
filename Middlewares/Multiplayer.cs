@@ -9,6 +9,7 @@ namespace Camera2.Configuration {
 	}
 }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
 namespace Camera2.Middlewares {
 	class Multiplayer : CamMiddleware, IMHandler {
 		Transformer originLmao = null;
@@ -43,3 +44,4 @@ namespace Camera2.Middlewares {
 		}
 	}
 }
+#endif

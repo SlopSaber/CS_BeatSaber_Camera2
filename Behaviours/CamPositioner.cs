@@ -21,6 +21,10 @@ namespace Camera2.Behaviours {
 			if(grabbedCamera != null)
 				FinishCameraMove();
 
+#if LEGATO_BEFORE_MULTIPLAYER
+			controller = Legato.Unity.ObjectDiscovery.FindLoaded<VRPointer>()
+				.LastOrDefault(pointer => pointer.isActiveAndEnabled)?.vrController;
+#else
 			var controllers = Legato.Unity.ObjectDiscovery.FindLoaded<VRLaserPointer>();
 
 			controller = (!HookFPFCToggle.isInFPFC ? 
@@ -31,6 +35,7 @@ namespace Camera2.Behaviours {
 					return controllerTransform.eulerAngles + controllerTransform.position != Vector3.zero;
 				})
 			)?.GetComponentInParent<VRController>();
+#endif
 
 			if(controller == null)
 				return;
