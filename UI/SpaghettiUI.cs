@@ -1,4 +1,4 @@
-﻿
+
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
@@ -430,7 +430,7 @@ namespace Camera2.UI {
 			string details => $"{cam.settings.type}, assigned to {sceneCount} {(sceneCount == 1 ? "Scene" : "Scenes")}";
 			string layerUIText => $"Layer {cam.settings.layer}{(CamManager.cams.Values.Count(x => x.settings.layer == cam.settings.layer) > 1 ? " <color=#d5a145>⚠</color>" : "")}";
 
-			[UIComponent("bgContainer")] ImageView bg = null;
+			[UIComponent("bgContainer")] UnityEngine.UI.Image bg = null;
 
 			[UIAction("refresh-visuals")]
 			public void Refresh(bool selected, bool highlighted) {

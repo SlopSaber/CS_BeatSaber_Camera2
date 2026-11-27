@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage.Attributes;
+using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.Components.Settings;
 using Camera2.Managers;
@@ -36,7 +36,7 @@ namespace Camera2.UI {
 
 		string camNames => !exists ? "" : string.Join(", ", ScenesManager.settings.customScenes[name]);
 
-		[UIComponent("bgContainer")] ImageView bg;
+		[UIComponent("bgContainer")] UnityEngine.UI.Image bg;
 
 		[UIAction("refresh-visuals")]
 		public void Refresh(bool selected, bool highlighted) {
