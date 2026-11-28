@@ -377,9 +377,11 @@ namespace Camera2.UI {
 
 			// Since BSML doesnt make all the inputs have the same width I need to to it myself for my own sanity
 			foreach(var x in GetComponentsInChildren<StringSetting>(true)) {
-				var picker = x.transform.Find("ValuePicker/DecButton");
-				picker.gameObject.SetActive(false);
-				picker.parent.localScale = new UnityEngine.Vector3(1.06f, 1f, 1f);
+				var picker = x.BoundingBox;
+				var decrementButton = picker.Find("DecButton");
+				if(decrementButton != null)
+					decrementButton.gameObject.SetActive(false);
+				picker.localScale = new UnityEngine.Vector3(1.06f, 1f, 1f);
 			}
 			foreach(var x in GetComponentsInChildren<DropDownListSetting>(true))
 				x.transform.localScale = new UnityEngine.Vector3(1.09f, 1f, 1f);
