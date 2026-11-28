@@ -46,7 +46,7 @@ namespace Camera2.Behaviours {
 			Destroy(camPreview.GetComponent<Collider>());
 			camPreview.transform.parent = transform;
 
-			viewMaterial = new Material(Plugin.Shader_VolumetricBlit);
+			viewMaterial = new Material(Plugin.PreviewShader);
 			var previewRenderer = camPreview.GetComponent<MeshRenderer>();
 			previewRenderer.sharedMaterial = viewMaterial;
 			previewRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

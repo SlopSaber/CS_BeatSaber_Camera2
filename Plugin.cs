@@ -8,6 +8,9 @@ using System.Reflection;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if BEAT_SABER_1_11_1
+using UnityEngine.XR;
+#endif
 using IPALogger = IPA.Logging.Logger;
 
 namespace Camera2 {
@@ -20,7 +23,20 @@ namespace Camera2 {
 
 		internal static Material ShaderMat_LuminanceKey;
 		internal static Material ShaderMat_Outline;
-		internal static Shader Shader_VolumetricBlit;
+		private static Shader Shader_VolumetricBlit;
+#if BEAT_SABER_1_11_1
+		private static Shader doubleWidePreviewShader;
+#endif
+		internal static Shader PreviewShader {
+			get {
+#if BEAT_SABER_1_11_1
+				if(doubleWidePreviewShader != null && XRSettings.enabled &&
+					XRSettings.stereoRenderingMode == XRSettings.StereoRenderingMode.SinglePass)
+					return doubleWidePreviewShader;
+#endif
+				return Shader_VolumetricBlit;
+			}
+		}
 
 		[Init]
 		/// <summary>
@@ -47,9 +63,25 @@ namespace Camera2 {
 #if !DEV
 			using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Camera2.Shaders.camera2utils"))
 				LoadNormalShaders(AssetBundle.LoadFromStream(stream));
+#if BEAT_SABER_1_11_1
+			using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Camera2.Shaders.camera2preview2019")) {
+				var previewBundle = stream == null ? null : AssetBundle.LoadFromStream(stream);
+				if(previewBundle != null) {
+					var preview = previewBundle.LoadAsset<Shader>("assets/volumetricblit.shader");
+					if(preview != null && preview.isSupported)
+						doubleWidePreviewShader = preview;
+					else
+						Log.Warn("Camera2 stereo preview shader is unavailable.");
+					previewBundle.Unload(false);
+				} else {
+					Log.Warn("Camera2 stereo preview bundle could not be loaded.");
+				}
+			}
+#else
             Shader_VolumetricBlit = Legato.Rendering.SaberDepthOcclusion.LoadPreviewShader(
                 Assembly.GetExecutingAssembly(), "Camera2.Shaders.camera2preview", "assets/volumetricblit.shader",
                 Shader_VolumetricBlit, "Camera2 preview", message => Log.Warn(message));
+#endif
 #else
 			LoadNormalShaders(AssetBundle.LoadFromFile(@"D:\Unity Shit\Projects\AssetBundlePacker\Assets\StreamingAssets\camera2utils"));
 #endif

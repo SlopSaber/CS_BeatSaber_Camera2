@@ -12,16 +12,19 @@ if (Test-Path -LiteralPath $projectRoot) {
 }
 $editorPath = (Resolve-Path -LiteralPath $UnityEditor).Path
 $editorVersion = (Get-Item -LiteralPath $editorPath).VersionInfo.ProductVersion
-if ($editorVersion -notlike '6000.3.19f1*') {
-    throw "Preview bundle requires Unity 6000.3.19f1; found $editorVersion"
+$legacy = $editorVersion -like '2019.3.2f1*'
+if (!$legacy -and $editorVersion -notlike '6000.3.19f1*') {
+    throw "Preview bundle requires Unity 2019.3.2f1 or 6000.3.19f1. Found $editorVersion"
 }
+$version = if ($legacy) { '2019.3.2f1' } else { '6000.3.19f1' }
+$resource = if ($legacy) { 'camera2preview2019' } else { 'camera2preview' }
 foreach ($directory in @('Assets/Editor', 'Packages', 'ProjectSettings', 'Output')) {
     [IO.Directory]::CreateDirectory((Join-Path $projectRoot $directory)) | Out-Null
 }
 # AssetBundle is a native class supplied by this built-in module, including in build output.
 '{"dependencies":{"com.unity.modules.assetbundle":"1.0.0"}}' |
     Set-Content -LiteralPath (Join-Path $projectRoot 'Packages/manifest.json')
-'m_EditorVersion: 6000.3.19f1' |
+"m_EditorVersion: $version" |
     Set-Content -LiteralPath (Join-Path $projectRoot 'ProjectSettings/ProjectVersion.txt')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'VolumetricBlit.shader') -Destination (Join-Path $projectRoot 'Assets/VolumetricBlit.shader')
 @'
@@ -33,7 +36,12 @@ using UnityEngine;
 public static class BuildPreview {
     public static void Build() {
         try {
+            #if UNITY_2019_3
+            PlayerSettings.stereoRenderingPath = StereoRenderingPath.SinglePass;
+            UnityEditorInternal.VR.VREditor.SetVREnabledDevicesOnTargetGroup(BuildTargetGroup.Standalone, new[] { "OpenVR" });
+            #else
             PlayerSettings.stereoRenderingPath = StereoRenderingPath.Instancing;
+            #endif
             typeof(PlayerSettings).GetProperty("virtualRealitySupported").SetValue(null, true);
             var graphicsSettings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
             graphicsSettings.FindProperty("m_InstancingStripping").intValue = 0;
@@ -69,5 +77,5 @@ $quotedArguments = $arguments | ForEach-Object { '"' + $_ + '"' }
 $buildProcess = Start-Process -FilePath $editorPath -ArgumentList $quotedArguments -WindowStyle Hidden -PassThru
 $buildProcess.WaitForExit()
 if ($buildProcess.ExitCode -ne 0) { throw "Preview bundle build failed: $buildRoot/shader-build.log" }
-Copy-Item -LiteralPath (Join-Path $projectRoot 'Output/camera2preview') -Destination (Join-Path $PSScriptRoot 'camera2preview')
-Write-Output "Preview bundle built: $PSScriptRoot/camera2preview"
+Copy-Item -LiteralPath (Join-Path $projectRoot 'Output/camera2preview') -Destination (Join-Path $PSScriptRoot $resource)
+Write-Output "Preview bundle built: $PSScriptRoot/$resource"

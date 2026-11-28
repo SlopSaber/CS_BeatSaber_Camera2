@@ -202,6 +202,7 @@
 		<EmbeddedResource Include="manifest.json" />
 		<EmbeddedResource Include="Shaders\camera2utils" />
 		<EmbeddedResource Include="Shaders\camera2preview" />
+		<EmbeddedResource Include="Shaders\camera2preview2019" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
 		<EmbeddedResource Include="UI\Views\camList.bsml" />
 		<EmbeddedResource Include="UI\Views\camPreview.bsml" />
 		<EmbeddedResource Include="UI\Views\camSettings.bsml" />
