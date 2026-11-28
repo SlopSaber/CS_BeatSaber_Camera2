@@ -26,12 +26,13 @@ namespace Camera2 {
 		private static Shader Shader_VolumetricBlit;
 #if BEAT_SABER_1_11_1
 		private static Shader doubleWidePreviewShader;
+		internal static bool UsesDoubleWideStereo => XRSettings.enabled &&
+			XRSettings.stereoRenderingMode == XRSettings.StereoRenderingMode.SinglePass;
 #endif
 		internal static Shader PreviewShader {
 			get {
 #if BEAT_SABER_1_11_1
-				if(doubleWidePreviewShader != null && XRSettings.enabled &&
-					XRSettings.stereoRenderingMode == XRSettings.StereoRenderingMode.SinglePass)
+				if(doubleWidePreviewShader != null && UsesDoubleWideStereo)
 					return doubleWidePreviewShader;
 #endif
 				return Shader_VolumetricBlit;

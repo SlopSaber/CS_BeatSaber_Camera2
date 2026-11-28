@@ -12,6 +12,9 @@ namespace Camera2.Behaviours {
 		private GameObject camOrigin;
 		private GameObject camPreview;
 		private Material viewMaterial;
+#if BEAT_SABER_1_11_1
+		private RenderTexture resolvedPreview;
+#endif
 
 		private Material hoverMaterial;
 		private Material normalMaterial;
@@ -62,10 +65,44 @@ namespace Camera2.Behaviours {
 
 		public void SetSource(Cam2 cam) {
 			this.cam = cam;
+#if BEAT_SABER_1_11_1
+			ReleaseResolvedPreview();
+#endif
 
 			viewMaterial.SetTexture(MainTex, cam.renderTexture);
 			SetPreviewPositionAndSize();
 		}
+
+#if BEAT_SABER_1_11_1
+		internal void RefreshPreviewTexture() {
+			var source = cam?.renderTexture;
+			if(!isActiveAndEnabled || !Plugin.UsesDoubleWideStereo || !source || source.antiAliasing <= 1)
+				return;
+
+			if(!resolvedPreview) {
+				var descriptor = source.descriptor;
+				descriptor.depthBufferBits = 0;
+				descriptor.msaaSamples = 1;
+				descriptor.bindMS = false;
+				resolvedPreview = new RenderTexture(descriptor) { name = "Camera2 World Preview" };
+				if(!resolvedPreview.Create()) {
+					ReleaseResolvedPreview();
+					return;
+				}
+				viewMaterial.SetTexture(MainTex, resolvedPreview);
+			}
+
+			source.ResolveAntiAliasedSurface(resolvedPreview);
+		}
+
+		private void ReleaseResolvedPreview() {
+			if(!resolvedPreview)
+				return;
+			resolvedPreview.Release();
+			Destroy(resolvedPreview);
+			resolvedPreview = null;
+		}
+#endif
 
 		public void SetPreviewPositionAndSize(bool small = true) {
 			var size = small ? cam.settings.previewScreenSize : Math.Min(cam.settings.previewScreenSize * 2f, 4);
@@ -105,6 +142,9 @@ namespace Camera2.Behaviours {
 		}
 
 		private void OnDestroy() {
+#if BEAT_SABER_1_11_1
+			ReleaseResolvedPreview();
+#endif
 			if(normalMaterial != null)
 				Destroy(normalMaterial);
 			if(hoverMaterial != null)

@@ -250,6 +250,9 @@ namespace Camera2.Behaviours {
 		}
 
 		internal void PostprocessCompleted() {
+#if BEAT_SABER_1_11_1
+			worldCam?.RefreshPreviewTexture();
+#endif
 			UCamera.enabled = false;
 
 			foreach(var t in middlewares)

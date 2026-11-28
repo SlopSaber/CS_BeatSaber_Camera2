@@ -26,7 +26,8 @@ foreach ($directory in @('Assets/Editor', 'Packages', 'ProjectSettings', 'Output
     Set-Content -LiteralPath (Join-Path $projectRoot 'Packages/manifest.json')
 "m_EditorVersion: $version" |
     Set-Content -LiteralPath (Join-Path $projectRoot 'ProjectSettings/ProjectVersion.txt')
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'VolumetricBlit.shader') -Destination (Join-Path $projectRoot 'Assets/VolumetricBlit.shader')
+$shaderSource = if ($legacy) { 'LegacyVolumetricBlit.shader' } else { 'VolumetricBlit.shader' }
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot $shaderSource) -Destination (Join-Path $projectRoot 'Assets/VolumetricBlit.shader')
 @'
 using System;
 using System.IO;
